@@ -1,0 +1,3 @@
+# Quyền vnesehome.limit.<số> thay thế giới hạn mặc định. Tối đa 100.
+default-limit: 3
+force-inventory: false

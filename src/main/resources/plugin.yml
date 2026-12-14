@@ -1,0 +1,22 @@
+name: vnesehome
+main: vn.home.Homes
+version: '1.0'
+api-version: '26.1'
+folia-supported: true
+softdepend: [ViaVersion]
+libraries:
+  - ${libraries}
+commands:
+  home:
+    aliases: [homes]
+  sethome: {}
+  delhome:
+    aliases: [deletehome]
+  renamehome: {}
+  homegui:
+    description: Mở giao diện nhà dạng túi đồ trên mọi phiên bản
+    permission: vnesehome.admin.gui
+    permission-message: '§cBạn không có quyền.'
+permissions:
+  vnesehome.admin.gui: {default: op}
+  vnesehome.limit.unlimited: {default: false}

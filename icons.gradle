@@ -1,0 +1,28 @@
+// Generate a text index only; Minecraft renders icons with the player's own textures.
+tasks.register('indexIcons') {
+    inputs.file('icons.gradle')
+    outputs.file('build/generated/icons.tsv')
+    doLast {
+        def fetch = { name, url, algo, hash ->
+            def f = new File(temporaryDir,name)
+            if (!f.exists()) new URI(url).toURL().withInputStream { stream -> f.withOutputStream { it << stream } }
+            if (java.security.MessageDigest.getInstance(algo).digest(f.bytes).encodeHex().toString()!=hash) throw new GradleException('Invalid '+name)
+            f
+        }
+        def client=fetch('client.jar','https://piston-data.mojang.com/v1/objects/2dc72797acbc1b63fc16a11c4ac393605f453754/client.jar','SHA-1','2dc72797acbc1b63fc16a11c4ac393605f453754')
+        def vi=fetch('vi.json','https://raw.githubusercontent.com/misode/mcmeta/26.2-assets/assets/minecraft/lang/vi_vn.json','SHA-256','037c23182845e8413aa116a15436f315133402991545d4a662e68f05a9495390')
+        def names=new groovy.json.JsonSlurper().parse(vi,'UTF-8')
+        new java.util.zip.ZipFile(client).withCloseable { zip ->
+            def ids=zip.entries().collect { it.name }.findAll { it ==~ /assets\/minecraft\/items\/[a-z0-9_]+\.json/ }.collect { it.tokenize('/').last().dropRight(5) }.sort()
+            file('build/generated/icons.tsv').withWriter('UTF-8') { out ->
+                ids.each { id ->
+                    def candidates=["item/${id}","block/${id}","block/${id}_foot_up","block/${id}_side","block/${id}_top","block/${id}_front","item/${id}_00"]
+                    def sprite=candidates.find { zip.getEntry("assets/minecraft/textures/${it}.png")!=null } ?: ''
+                    def name=names['item.minecraft.'+id] ?: names['block.minecraft.'+id] ?: id.replace('_',' ')
+                    out.println "${id}\t${name}\t${sprite}"
+                }
+            }
+        }
+    }
+}
+processResources { from(indexIcons) }
